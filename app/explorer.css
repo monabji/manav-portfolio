@@ -53,8 +53,8 @@
 .explorer-menu-button:hover,.explorer-menu-button[data-popup-open] { border-color:#88b4d2; background:linear-gradient(#eef8ff,#d1e5f7); box-shadow:inset 0 0 0 1px #ffffffa6; }
 .explorer-menu-button img { width:16px; height:16px; object-fit:contain; }
 .menu-arrow { width:0; height:0; border-left:3px solid transparent; border-right:3px solid transparent; border-top:4px solid #263f5b; margin-left:2px; }
-.explorer-library-band { height:28px; padding:2px 3px 0; background:linear-gradient(#e2e7f5,#cdd5e9); border-bottom:1px solid #f7faff; }
-.explorer-library-band>span { display:inline-flex; gap:5px; align-items:center; height:25px; padding:1px 8px; border:1px solid #9da7b9; border-bottom:0; background:linear-gradient(#fff,#f0f2f8); }
+.explorer-library-band { height:28px; padding:2px 0 0; background:linear-gradient(#e2e7f5,#cdd5e9); border-bottom:1px solid #f7faff; }
+.explorer-library-band>span { display:inline-flex; gap:5px; align-items:center; height:25px; padding:1px 8px 1px 1px; border:1px solid #9da7b9; border-bottom:0; background:linear-gradient(#fff,#f0f2f8); }
 .explorer-library-band img { width:16px; height:16px; }
 .explorer-commandbar { display:flex; align-items:center; gap:4px; height:31px; padding:2px 8px; border-bottom:1px solid #a4bad4; box-shadow:inset 0 1px #fff; background:linear-gradient(#f5f9ff,#e2edfb 48%,#d5e4f6 52%,#e6effa); }
 .pane-toggle span { width:16px; height:13px; border:1px solid #627993; background:linear-gradient(90deg,#afd2f5 0 35%,#607895 35% 41%,#fff 41%); box-shadow:inset 0 0 0 1px #fff; }

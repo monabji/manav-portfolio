@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 205" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x1="0" x2="1" y1=".7" y2="0"><stop stop-color="#f6fcff"/><stop offset=".45" stop-color="#d6f5ff"/><stop offset=".78" stop-color="#6cd8fa"/><stop offset="1" stop-color="#2186db"/></linearGradient>
+ <linearGradient id="h"><stop stop-color="#e5fb87"/><stop offset=".49" stop-color="#aade30"/><stop offset="1" stop-color="#4aab15"/></linearGradient>
+ <linearGradient id="shade" x1="0" x2=".2" y2="1"><stop stop-color="#c7f335"/><stop offset="1" stop-color="#62bd13"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="white"/><stop offset=".17" stop-color="#ffffeccc"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <radialGradient id="dew" cx=".4" cy=".35" r=".65"><stop stop-color="#fff" stop-opacity=".12"/><stop offset=".68" stop-color="#218bc0" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".91"/></radialGradient>
+ <g id="b"><circle r="25" fill="url(#dew)" stroke="white"/><ellipse cx="-8" cy="-15" rx="10" ry="4" transform="rotate(-25)" fill="white" opacity=".96"/></g>
+ <path id="s" fill="white" d="M0 -16Q1 0 12 0Q1 1 0 16Q-1 1 -12 0Q-1 0 0 -16"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v205H0z"/>
+<circle cx="687" cy="111" r="167" fill="url(#sun)"/>
+<path fill="white" opacity=".22" d="M687 111 500 0h71zM687 111 731 0h54zM687 111 960 5v35zM687 111 960 92v6z"/>
+<path d="M0 202Q341 170 555 189T960 92V205H0" fill="url(#h)"/>
+<path d="M275 205Q513 97 801 171L960 194V205" fill="url(#h)"/>
+<path d="M498 205Q793 204 960 89V205" fill="url(#shade)"/>
+<path d="M0 198Q310 129 591 188T960 126V205H0" fill="url(#h)" opacity=".84"/>
+<path d="M0 185C404 196 750 177 960 12Q696 199 0 205" fill="#fff" opacity=".47"/>
+<g fill="none" stroke="white"><path d="M0 203Q698 210 960 50M404 0Q690 201 960 138" opacity=".63"/><path d="M493 205Q851 209 960 92M520 162Q732 113 960 191" opacity=".76" stroke-width="2"/></g>
+<use href="#b" transform="translate(822 61) scale(1.12)"/><use href="#b" transform="translate(776 98) scale(.45)"/><use href="#b" transform="translate(897 92) scale(.69)"/><use href="#b" transform="translate(737 44) scale(.32)"/>
+<use href="#s" transform="translate(803 41)"/><use href="#s" transform="translate(747 130) scale(.72)"/><use href="#s" transform="translate(923 31) scale(.58)"/>
+</svg>

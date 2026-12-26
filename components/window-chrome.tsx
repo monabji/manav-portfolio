@@ -82,7 +82,39 @@ export function WindowTitlebar({
             className="is-minimize"
             aria-label={`Minimize ${title}`}
             title="Minimize"
-            onClick={onMinimize}
+            onClick={(event) => {
+              const frame =
+                event.currentTarget.closest<HTMLElement>('.aero-window');
+              if (
+                !frame ||
+                matchMedia('(prefers-reduced-motion: reduce)').matches
+              ) {
+                onMinimize();
+                return;
+              }
+              const target =
+                Array.from(
+                  document.querySelectorAll<HTMLElement>(
+                    '.taskbar-apps button',
+                  ),
+                ).find((button) => button.title === title) ??
+                document.querySelector('.taskbar-apps a.is-active');
+              if (!target) {
+                onMinimize();
+                return;
+              }
+              const from = frame.getBoundingClientRect(),
+                to = target.getBoundingClientRect();
+              const x = to.left + to.width / 2 - from.left - from.width / 2;
+              const y = to.top + to.height / 2 - from.top - from.height / 2;
+              frame.animate(
+                [
+                  { opacity: 1, translate: '0 0', scale: 1 },
+                  { opacity: 0, translate: x + 'px ' + y + 'px', scale: 0.1 },
+                ],
+                { duration: 175, easing: 'ease-in' },
+              ).onfinish = onMinimize;
+            }}
           />
         )}
         {onMaximize && (
@@ -145,36 +177,10 @@ function openUtility(id: string) {
   window.dispatchEvent(new CustomEvent('manav:open-utility', { detail: id }));
 }
 
-export function ExplorerChrome({
-  title,
-  icon,
-  breadcrumbs,
-  onToggleSidebar,
-}: {
-  title: string;
-  icon?: string;
-  breadcrumbs?: Breadcrumb[];
-  onToggleSidebar?: () => void;
-}) {
+export function useExplorerHistory() {
   const pathname = usePathname();
-  const router = useRouter();
-  const go = useCallback(
-    (href: string) => {
-      if (href.startsWith('/') && !href.startsWith('//'))
-        router.push(appPath(href));
-      else window.location.assign(href);
-    },
-    [router],
-  );
-  const {
-    settings: { softwareProjects, designProjects, shortcuts },
-  } = useDesktopSettings();
-  const [query, setQuery] = useState('');
-  const [notice, setNotice] = useState('');
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
-  const [help, setHelp] = useState(false);
-  const searchId = useId();
   // Navigation entries survive full page loads. The destination detects whether
   // it was reached by back/forward and moves the cursor instead of adding a duplicate.
   useEffect(() => {
@@ -198,6 +204,41 @@ export function ExplorerChrome({
       setCanGoBack(history.length > 1);
     }
   }, [pathname]);
+  return { canGoBack, canGoForward };
+}
+
+export function ExplorerChrome({
+  title,
+  icon,
+  breadcrumbs,
+  onToggleSidebar,
+  commands,
+  onOpen,
+}: {
+  title: string;
+  icon?: string;
+  breadcrumbs?: Breadcrumb[];
+  onToggleSidebar?: () => void;
+  commands?: React.ReactNode;
+  onOpen?: () => void;
+}) {
+  const router = useRouter();
+  const go = useCallback(
+    (href: string) => {
+      if (href.startsWith('/') && !href.startsWith('//'))
+        router.push(appPath(href));
+      else window.location.assign(href);
+    },
+    [router],
+  );
+  const {
+    settings: { softwareProjects, designProjects, shortcuts },
+  } = useDesktopSettings();
+  const [query, setQuery] = useState('');
+  const [notice, setNotice] = useState('');
+  const { canGoBack, canGoForward } = useExplorerHistory();
+  const [help, setHelp] = useState(false);
+  const searchId = useId();
   const navigateHistory = (direction: number) => {
     try {
       const saved = JSON.parse(
@@ -446,7 +487,14 @@ export function ExplorerChrome({
               : []),
           ]}
         />
-        <Menu label="Open" icon={explorerIcons.folder} items={appCommands} />
+        {onOpen ? (
+          <button className="explorer-menu-button" onClick={onOpen}>
+            <img src={explorerIcons.folder} alt="" />
+            Open
+          </button>
+        ) : (
+          <Menu label="Open" icon={explorerIcons.folder} items={appCommands} />
+        )}
         <Menu
           label="Share with"
           arrow
@@ -462,6 +510,7 @@ export function ExplorerChrome({
           ]}
         />
         <span className="command-spacer" />
+        {commands}
         {onToggleSidebar && (
           <button
             className="explorer-menu-button pane-toggle"

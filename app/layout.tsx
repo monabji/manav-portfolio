@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 
+import { BootScreen } from '@/components/boot-screen';
 import { DesktopShell } from '@/components/desktop-shell';
 import { DesktopSettingsProvider } from '@/components/desktop-settings';
 import { publicPath } from '@/lib/public-path';
 import { siteOpenGraph } from '@/lib/site-metadata';
 
+import { DesktopExtras } from '@/components/desktop-extras';
 import './tokens.css';
 import './globals.css';
 import './windows7.css';
@@ -14,6 +16,7 @@ import './explorer.css';
 import './desktop-theme.css';
 import './sticky-notes.css';
 import './taskbar-clock.css';
+import './aero-updates.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://monabji.github.io/manav-portfolio/'),
@@ -47,8 +50,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <BootScreen />
         <DesktopSettingsProvider>
-          <DesktopShell>{children}</DesktopShell>
+          <DesktopExtras>
+            <DesktopShell>{children}</DesktopShell>
+          </DesktopExtras>
         </DesktopSettingsProvider>
       </body>
     </html>

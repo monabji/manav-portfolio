@@ -2,14 +2,26 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import {
+  readSoundPreference,
+  saveSoundPreference,
+} from '@/lib/sound-preference';
 import { useEffect, useRef, useState } from 'react';
 import {
   windows7Icons,
+  portrait,
   desktopApps,
   workspaceApps,
   desktopLinks,
   desktopUtilities,
 } from '@/config/portfolio';
+import {
+  launch,
+  systemTools,
+  useExtras,
+  wallpaper,
+  glassTint,
+} from './desktop-extras';
 import { DesktopUtilityWindow } from './desktop-utility-window';
 import { useDesktopSettings } from './desktop-settings';
 import { DesktopShortcuts } from './desktop-shortcuts';
@@ -67,17 +79,6 @@ function playTone(kind: 'open' | 'close' | 'select') {
   oscillator.addEventListener('ended', () => void ctx.close());
 }
 
-function readSoundPreference() {
-  try {
-    return (
-      typeof window !== 'undefined' &&
-      localStorage.getItem('manav-sound') === 'on'
-    );
-  } catch {
-    return false;
-  }
-}
-
 export function useAeroSound() {
   return (kind: 'open' | 'close' | 'select' = 'select') => {
     if (readSoundPreference()) playTone(kind);
@@ -116,7 +117,9 @@ function BrandIcon({
 export function DesktopShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { settings } = useDesktopSettings();
+  const { theme, ask } = useExtras();
   const applications = [
+    ...systemTools.map((app) => ({ ...app, embedUrl: undefined })),
     ...desktopUtilities.map((app) => ({
       ...app,
       embedUrl: undefined as string | undefined,
@@ -132,7 +135,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
       })),
   ];
   const [menuOpen, setMenuOpen] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [startQuery, setStartQuery] = useState('');
   const [utilities, setUtilities] = useState<UtilityStates>(initialUtilities);
   const zCounter = useRef(90);
@@ -145,8 +148,10 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
   const matchingApps = desktopApps.filter((app) =>
     matchesSearch(app.label, app.description),
   );
-  const matchingUtilities = applications.filter((app) =>
-    matchesSearch(app.label, app.description),
+  const matchingUtilities = applications.filter(
+    (app) =>
+      (startQuery.trim() || !['personalize', 'badges'].includes(app.id)) &&
+      matchesSearch(app.label, app.description),
   );
   const matchingLinks = desktopLinks.filter((link) =>
     matchesSearch(link.label, link.description),
@@ -165,11 +170,22 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
   useEffect(() => {
     if (!menuOpen) setStartQuery('');
+    else if (!window.matchMedia('(pointer: coarse)').matches) {
+      const frame = requestAnimationFrame(() =>
+        menuRef.current?.querySelector('input')?.focus({ preventScroll: true }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
   }, [menuOpen]);
   useEffect(() => {
     const open = (event: Event) => {
       const id = (event as CustomEvent).detail as string;
       if (!applications.some((app) => app.id === id)) return;
+      if (id === 'clip') {
+        ask();
+        setMenuOpen(false);
+        return;
+      }
       if (id === 'sticky-notes') {
         window.dispatchEvent(new Event('manav:new-sticky-note'));
         setMenuOpen(false);
@@ -219,23 +235,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
       [id]: { ...closedUtility, ...current[id], ...patch },
     }));
   };
-  const openUtility = (id: string) => {
-    if (id === 'sticky-notes') {
-      window.dispatchEvent(new Event('manav:new-sticky-note'));
-      setMenuOpen(false);
-      if (soundOn) playTone('open');
-      return;
-    }
-    desktopSnapshot.current = null;
-    zCounter.current += 1;
-    changeUtility(id, {
-      open: true,
-      minimized: false,
-      zIndex: zCounter.current,
-    });
-    setMenuOpen(false);
-    if (soundOn) playTone('open');
-  };
+
   const focusUtility = (id: string) => {
     if (utilities[id]?.zIndex === zCounter.current) return;
     zCounter.current += 1;
@@ -257,11 +257,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    try {
-      localStorage.setItem('manav-sound', next ? 'on' : 'off');
-    } catch {
-      // Sound still works for this visit when browser storage is unavailable.
-    }
+    saveSoundPreference(next);
     if (next) playTone('open');
   };
   const showDesktop = () => {
@@ -298,21 +294,30 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
     if (soundOn) playTone('select');
   };
 
+  const front = Math.max(
+    0,
+    ...Object.values(utilities)
+      .filter((u) => u.open && !u.minimized)
+      .map((u) => u.zIndex),
+  );
   return (
-    <div className="aero-desktop">
+    <div
+      data-background={front > 0}
+      className="aero-desktop"
+      style={{ '--glass-tint': glassTint(theme) } as React.CSSProperties}
+    >
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
       <div
         className="wallpaper"
         aria-hidden="true"
-        style={
-          settings.wallpaper
-            ? {
-                backgroundImage: `url("${settings.wallpaper.replaceAll('"', '%22')}")`,
-              }
-            : undefined
-        }
+        style={{
+          backgroundImage:
+            'url("' +
+            wallpaper(theme, settings.wallpaper).replaceAll('"', '%22') +
+            '")',
+        }}
       />
       <div className="bubble-field" aria-hidden="true">
         {Array.from({ length: 8 }, (_, index) => (
@@ -339,12 +344,12 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
               <span>{app.label}</span>
             </Link>
           ))}
-        {applications.map((app) => (
+        {applications.slice(systemTools.length).map((app) => (
           <button
             type="button"
             key={app.id}
             title={app.description}
-            onClick={() => openUtility(app.id)}
+            onClick={() => launch(app.id)}
           >
             <img
               src={settings.iconOverrides[`app:${app.id}`] || app.icon}
@@ -393,6 +398,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
             title={app.label}
             embedUrl={app.embedUrl}
             icon={settings.iconOverrides[`app:${app.id}`] || app.icon}
+            foreground={utilities[app.id]?.zIndex === front}
             state={utilities[app.id] || closedUtility}
             onClose={() => closeUtility(app.id)}
             onMinimize={() => minimizeUtility(app.id)}
@@ -432,7 +438,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
                 key={app.id}
                 type="button"
                 tabIndex={menuOpen ? 0 : -1}
-                onClick={() => openUtility(app.id)}
+                onClick={() => launch(app.id)}
               >
                 <img
                   src={settings.iconOverrides[`app:${app.id}`] || app.icon}
@@ -489,6 +495,14 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
           <label className="start-search">
             <input
               aria-label="Search programs"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && startQuery.trim()) {
+                  e.preventDefault();
+                  menuRef.current
+                    ?.querySelector<HTMLElement>('nav :is(a,button)')
+                    ?.click();
+                }
+              }}
               placeholder="Search programs"
               value={startQuery}
               onChange={(event) => setStartQuery(event.target.value)}
@@ -499,7 +513,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="start-places">
           <div className="start-user">
-            <img src={windows7Icons.profile} alt="" />
+            <img src={portrait} alt="Manav Bhavin Soni" />
             <div>
               <strong>Manav</strong>
               <span>VIT Vellore</span>
@@ -524,18 +538,27 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             tabIndex={menuOpen ? 0 : -1}
-            onClick={() => openUtility('gallery')}
+            onClick={() => launch('gallery')}
           >
             Pictures
           </button>
           <button
             type="button"
             tabIndex={menuOpen ? 0 : -1}
-            onClick={() => openUtility('music')}
+            onClick={() => launch('music')}
           >
             Music
           </button>
           <div className="start-separator" />
+          {systemTools.slice(1, 3).map((app) => (
+            <button
+              key={app.id}
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={() => launch(app.id)}
+            >
+              {app.label}
+            </button>
+          ))}
           <button
             className="start-desktop"
             type="button"
@@ -579,24 +602,32 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
               <span>{app.label}</span>
             </Link>
           ))}
-          {applications.map((app) => (
-            <button
-              key={app.id}
-              type="button"
-              title={app.label}
-              aria-label={`Open ${app.label}`}
-              className={`${utilities[app.id]?.open ? 'is-running' : ''} ${utilities[app.id]?.open && !utilities[app.id]?.minimized ? 'is-active' : ''}`}
-              onClick={() => openUtility(app.id)}
-            >
-              <img
-                src={settings.iconOverrides[`app:${app.id}`] || app.icon}
-                alt=""
-              />
-              <span>{app.label}</span>
-            </button>
-          ))}
+          {applications
+            .filter(
+              (app, index) =>
+                index >= systemTools.length || utilities[app.id]?.open,
+            )
+            .map((app) => (
+              <button
+                key={app.id}
+                type="button"
+                title={app.label}
+                aria-label={`Open ${app.label}`}
+                className={`${utilities[app.id]?.open ? 'is-running' : ''} ${utilities[app.id]?.open && !utilities[app.id]?.minimized ? 'is-active' : ''}`}
+                onClick={() => launch(app.id)}
+              >
+                <img
+                  src={settings.iconOverrides[`app:${app.id}`] || app.icon}
+                  alt=""
+                />
+                <span>{app.label}</span>
+              </button>
+            ))}
         </nav>
         <div className="tray">
+          <button aria-label="Ask Clippy" title="Ask Clippy" onClick={ask}>
+            <img src={systemTools[3].icon} alt="" />
+          </button>
           <button
             type="button"
             onClick={toggleSound}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 100">
+<defs>
+ <linearGradient id="wire" x2=".8" y2=".4"><stop stop-color="#54555c"/><stop offset=".28" stop-color="white"/><stop offset=".5" stop-color="#aaaeb7"/><stop offset=".76" stop-color="#fff"/><stop offset="1" stop-color="#5b5f6b"/></linearGradient>
+ <path id="p" d="M55 45 44 78C37 103 2 92 11 66L25 23C35 -5 76 9 67 37L54 77C48 95 24 87 30 69L42 34"/>
+</defs>
+<g fill="none" stroke-linecap="round"><use href="#p" stroke="#30313a" stroke-width="8"/><use href="#p" stroke="url(#wire)" stroke-width="5.5"/><use href="#p" stroke="#fffb" stroke-width="1"/></g>
+<g stroke="#222" stroke-width="2" fill="white"><ellipse cx="29" cy="32" rx="11" ry="14"/><ellipse cx="52" cy="35" rx="11" ry="14"/></g>
+<g fill="#182237"><ellipse cx="26" cy="31" rx="5" ry="7"/><ellipse cx="48" cy="33" rx="5" ry="7"/></g>
+<g fill="white"><circle cx="25" cy="28" r="2"/><circle cx="47" cy="30" r="2"/></g>
+<path d="M18 14q9-11 20-5M48 16q14-4 21 7" stroke="#272124" stroke-linecap="round" stroke-width="4" fill="none"/>
+</svg>

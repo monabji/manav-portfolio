@@ -1,6 +1,8 @@
 'use client';
 
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { CommandPrompt } from './command-prompt';
+import { Achievements, Personalization } from './desktop-extras';
 import { SnakeGame } from './snake-game';
 import { OnlineGameApp } from './online-game-app';
 import { SpotifyMusic } from './spotify-music';
@@ -211,6 +213,7 @@ export function DesktopUtilityWindow({
   title,
   icon,
   state,
+  foreground,
   embedUrl,
   onClose,
   onMinimize,
@@ -222,17 +225,20 @@ export function DesktopUtilityWindow({
   title: string;
   icon: string;
   state: UtilityState;
+  foreground: boolean;
   onClose: () => void;
   onMinimize: () => void;
   onMaximize: () => void;
   onFocus: () => void;
 }) {
   const [offset, setOffset] = useState(() =>
-    id === 'notepad'
-      ? { x: -85, y: -22 }
-      : id === 'doom'
-        ? { x: 0, y: 0 }
-        : { x: 105, y: 18 },
+    ['cmd', 'personalize', 'badges'].includes(id)
+      ? { x: 0, y: 0 }
+      : id === 'notepad'
+        ? { x: -85, y: -22 }
+        : id === 'doom'
+          ? { x: 0, y: 0 }
+          : { x: 105, y: 18 },
   );
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const windowRef = useRef<HTMLElement>(null);
@@ -323,6 +329,7 @@ export function DesktopUtilityWindow({
           '--window-y': `${offset.y}px`,
         } as React.CSSProperties
       }
+      data-inactive={!foreground}
       hidden={state.minimized}
       role="dialog"
       aria-label={`${title} window`}
@@ -344,22 +351,35 @@ export function DesktopUtilityWindow({
         onDoubleClick={onMaximize}
       />
       <div className="window-interior">
-        <ExplorerChrome
-          title={title}
-          icon={icon}
-          breadcrumbs={[{ label: 'Applications' }, { label: title }]}
-          onToggleSidebar={
-            id === 'gallery' || id === 'music'
-              ? () => setSidebarHidden((value) => !value)
-              : undefined
-          }
-        />
-        <UtilityContent
-          id={id}
-          embedUrl={embedUrl}
-          title={title}
-          active={!state.minimized}
-        />
+        {id === 'cmd' ? (
+          <CommandPrompt
+            onClose={onClose}
+            active={foreground && !state.minimized}
+          />
+        ) : id === 'personalize' ? (
+          <Personalization />
+        ) : id === 'badges' ? (
+          <Achievements />
+        ) : (
+          <>
+            <ExplorerChrome
+              title={title}
+              icon={icon}
+              breadcrumbs={[{ label: 'Applications' }, { label: title }]}
+              onToggleSidebar={
+                id === 'gallery' || id === 'music'
+                  ? () => setSidebarHidden((value) => !value)
+                  : undefined
+              }
+            />
+            <UtilityContent
+              id={id}
+              embedUrl={embedUrl}
+              title={title}
+              active={!state.minimized && foreground}
+            />
+          </>
+        )}
       </div>
     </section>
   );
