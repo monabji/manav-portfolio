@@ -61,3 +61,14 @@ These original shell images are not covered by the Crystal or 7.css licenses.
 https://frutigeraeroarchive.org/
 https://frutiger-aero.neocities.org/
 https://www.craftedbyarjun.com/
+
+Project screenshots
+Loom — https://github.com/monabji/Loom/blob/HEAD/docs/assets/workspace.png
+Loom website screenshots — https://loom-latex.pages.dev (landing page and landing.tex editor)
+Hackathon Winners Library — https://hackathon-winners-library.vercel.app/
+UDID Saathi — https://build-for-india-main.vercel.app/
+
+Manav Bhavin Soni — LinkedIn profile photo, https://in.linkedin.com/in/manav-soni-310784375
+The Frontier — https://github.com/monabji/The-Frontier/blob/master/assets/screenshot.png and the author's local Hacker News digest screenshot
+AI Wrapped — https://github.com/monabji/ai-wrapped/blob/main/docs/home.png and three original story GIFs provided by Manav
+Windows 7 boot logo frames — Microsoft Corporation, from https://www.youtube.com/watch?v=rDwhgOK5YUA

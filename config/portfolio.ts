@@ -1,7 +1,8 @@
 import { publicPath } from '@/lib/public-path';
 
+export const portrait = publicPath('/aero/manav.jpg');
 export const windows7Icons = {
-  home: publicPath('/win7/theme/filesystems/gnome-fs-home.png'),
+  home: publicPath('/win7/theme/filesystems/gnome-fs-home-tight.png'),
   profile: publicPath('/win7/theme/apps/user-icon.png'),
   projects: publicPath('/win7/theme/filesystems/folder-software.png'),
   browser: publicPath('/win7/theme/apps/web-browser.png'),
@@ -115,6 +116,12 @@ export const desktopLinks = [
     href: 'mailto:manav.bhavinsoni2025@vitstudent.ac.in',
     description: 'Write me an email',
   },
+  {
+    id: 'x',
+    label: 'X',
+    href: 'https://x.com/Monabji',
+    description: 'Follow @Monabji on X',
+  },
 ] as const;
 
 export const aboutTabs = [
@@ -209,6 +216,12 @@ export const experience = [
 
 export const socialLinks = [
   {
+    label: 'X',
+    detail: '@Monabji',
+    href: 'https://x.com/Monabji',
+    icon: publicPath('/brands/x.svg'),
+  },
+  {
     label: 'GitHub',
     detail: '@monabji',
     href: 'https://github.com/monabji',
@@ -236,6 +249,9 @@ export type Project = {
   links: { label: string; href: string }[];
   icon: string;
   image?: string;
+  gallery?: { src: string; label: string }[];
+  featuredNote?: string;
+  repositoryCreated?: string;
   alt?: string;
   category?: string;
 };
@@ -243,18 +259,110 @@ export type Project = {
 export const softwareProjects: Project[] = [
   {
     title: 'Loom',
+    featuredNote: 'LaTeX workspace',
+    image: publicPath('/work/loom.webp'),
+    alt: 'Loom screenshot',
+    repositoryCreated: '2026-11-02',
     status: 'Early development',
     description:
       'A desktop LaTeX workspace for writing research papers, managing references, and previewing compiled PDFs, with optional OpenCode and Codex agents to help with research workflows and build errors.',
     tags: ['Electron', 'LaTeX', 'TypeScript', 'AI agents'],
     icon: publicPath('/brands/loom.svg'),
+    gallery: [
+      { src: publicPath('/work/loom.webp'), label: 'Workspace' },
+      { src: publicPath('/work/loom-landing.webp'), label: 'Website' },
+      { src: publicPath('/work/loom-editor.webp'), label: 'LaTeX source' },
+    ],
     links: [
+      {
+        label: 'Visit loom-latex.pages.dev',
+        href: 'https://loom-latex.pages.dev',
+      },
       { label: 'Open source code', href: 'https://github.com/monabji/Loom' },
     ],
   },
   {
+    title: 'AI Wrapped',
+    featuredNote: 'tokenflex.codes',
+    status: 'Live website',
+    image: publicPath('/work/ai-wrapped.png'),
+    alt: 'AI Wrapped on tokenflex.codes',
+    description:
+      'AI Wrapped turns a year of coding assistant usage into a shareable animated card. It reads usage totals from local logs without sending chats and shows token counts, model choices, daily activity and streaks.',
+    tags: ['JavaScript', 'Node.js', 'Vite', 'Data visualization'],
+    icon: windows7Icons.browser,
+    gallery: [
+      { src: publicPath('/work/ai-wrapped-box.gif'), label: 'Neon tunnel' },
+      { src: publicPath('/work/ai-wrapped-arcade.gif'), label: 'Arcade' },
+      {
+        src: publicPath('/work/ai-wrapped-clouds.gif'),
+        label: 'Sunset clouds',
+      },
+    ],
+    links: [
+      { label: 'Visit tokenflex.codes', href: 'https://tokenflex.codes' },
+      {
+        label: 'Open source code',
+        href: 'https://github.com/monabji/ai-wrapped',
+      },
+    ],
+  },
+  {
+    title: 'Query-Aware Visual Privacy Engine',
+    status: 'Samsung Research Project',
+    description:
+      'A Samsung research project exploring how much of an image a vision-language model needs to answer a specific question. The browser masks unrelated sensitive details locally and lets the user review the image and question before sending them.',
+    tags: ['TypeScript', 'Visual privacy', 'Vision-language models'],
+    icon: windows7Icons.code,
+    links: [
+      {
+        label: 'Open source code',
+        href: 'https://github.com/monabji/query-aware-visual-privacy-engine',
+      },
+    ],
+  },
+  {
+    title: 'XWrapped',
+    status: 'Prototype',
+    description:
+      'Enter an X handle to generate a shareable stats card without signing in. The card uses public profile totals and a sample of the account’s most-liked posts, and explains what the sample covers.',
+    tags: ['Web', 'Social media', 'Data visualization'],
+    icon: publicPath('/brands/x.svg'),
+    links: [
+      {
+        label: 'Open source code',
+        href: 'https://github.com/monabji/xwrapped',
+      },
+    ],
+  },
+  {
+    title: 'The Frontier',
+    status: 'Daily tech newspaper',
+    description:
+      'A daily technology newspaper with a new edition at 6 a.m. IST. A scheduled pipeline collects stories, groups coverage and publishes dated editions that readers can revisit in the archive.',
+    tags: ['Elixir', 'Phoenix', 'SQLite', 'Oban'],
+    icon: windows7Icons.browser,
+    image: publicPath('/work/frontier-broadsheet.png'),
+    alt: 'The Frontier broadsheet front page',
+    gallery: [
+      { src: publicPath('/work/frontier-broadsheet.png'), label: 'Broadsheet' },
+      {
+        src: publicPath('/work/frontier-digest.png'),
+        label: 'Hacker News digest',
+      },
+    ],
+    links: [
+      {
+        label: 'Open source code',
+        href: 'https://github.com/monabji/The-Frontier',
+      },
+    ],
+  },
+  {
     title: 'MANU',
-    status: 'Code Cortex winner',
+    featuredNote: 'Hackathon winner',
+    repositoryCreated: '2026-09-18',
+    status: 'Code Cortex Hackathon winner',
     description:
       'A supervised regression system that predicts protein stability changes caused by single amino acid mutations. Built an end-to-end workflow covering dataset preprocessing, mutation-level feature preparation, model training, validation and metric-based evaluation. Presented the research use case, methodology and limitations to judges, winning the Code Cortex Hackathon.',
     tags: ['Python', 'Machine learning', 'Regression', 'Biotechnology'],
@@ -285,6 +393,7 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'sork (NutriHack)',
+    repositoryCreated: '2026-09-04',
     status: 'NutriHack finalist',
     description:
       'A nutrient degradation tracker built for the NutriHack Food Hackathon. The project explores food-supply-chain scenarios using product facts, transport assumptions and clearly labeled nutrient-decay and emissions estimates. Built with React, TypeScript and Vite.',
@@ -296,6 +405,7 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'AI Retinopathy Grading',
+    repositoryCreated: '2026-08-21',
     status: 'In progress',
     description:
       'An AI project in progress for detecting and grading diabetic retinopathy from retinal imagery using the IDRiD dataset.',
@@ -310,6 +420,8 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'Hackathon Winners Library',
+    image: publicPath('/work/winners.webp'),
+    alt: 'Hackathon Winners Library screenshot',
     status: 'Live website',
     description:
       'A focused website for tracking hackathon winners and collecting standout builds in one browsable library.',
@@ -328,6 +440,9 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'UDID Saathi',
+    image: publicPath('/work/udid.webp'),
+    alt: 'UDID Saathi screenshot',
+    repositoryCreated: '2026-08-26',
     status: 'Prototype',
     description:
       'An accessible citizen-service redesign for India’s UDID journey: applications, corrections, appointments, renewals, and progress tracking for the Build For India hackathon.',
@@ -346,7 +461,9 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'TonoClear',
-    status: '3rd place',
+    featuredNote: 'Hackathon winner',
+    repositoryCreated: '2026-10-23',
+    status: 'ACEi Hackathon winner · 3rd place',
     description:
       'A functional ophthalmology training prototype for applanation tonometry and ocular foreign-body removal, built in response to an Aravind Eye Hospital challenge. Integrated a physical model eye, sensing hardware and software feedback to support instrument positioning, force control and repeatable practice. Demonstrated at the ACEi Hackathon in Chennai.',
     tags: ['Healthcare simulation', 'Hardware', 'IoT', 'Software integration'],
@@ -364,6 +481,7 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'cookie-curtain',
+    repositoryCreated: '2026-08-29',
     status: 'Public repository',
     description:
       'A privacy-first Chromium extension that automatically rejects cookie consent pop-ups.',
@@ -378,6 +496,7 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'spica',
+    repositoryCreated: '2026-10-05',
     status: 'Contributor',
     description:
       'A game-like user interface for the pi harness, written in Zig. This repository is a fork of ACM-VIT/spica.',
@@ -389,6 +508,7 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'manav-portfolio',
+    repositoryCreated: '2026-08-30',
     status: 'In progress',
     description:
       'A personal portfolio website that is still being developed and has not yet been hosted.',
@@ -403,6 +523,7 @@ export const softwareProjects: Project[] = [
   },
   {
     title: 'Pocket-town',
+    repositoryCreated: '2026-10-10',
     status: 'Hackathon project',
     description:
       'A financial learning game for kids, made for the IIIT Hyderabad Megathon x Singularity Hackathon.',
